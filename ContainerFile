@@ -1,0 +1,21 @@
+FROM ghcr.io/zirconium-dev/zirconium:latest
+
+# 1. Preinstall Determinate Nix (with SELinux and init-less container mode)
+RUN curl --proto '=https' --tlsv1.2 -sSf -L https://determinate.systems | \
+    sh -s -- install linux \
+    --init none \
+    --no-confirm \
+    --extra-conf "sandbox = false" && \
+    systemctl enable nix-daemon.service
+
+# 2. Install any custom RPM packages you want natively (optional)
+RUN dnf5 install -y \
+    htop \
+    fastfetch \
+    && dnf5 clean all
+
+# 3. Copy any custom /etc files from a system_files/ folder (optional)
+# COPY system_files/ /
+
+# 4. Finalize the bootc container state
+RUN bootc container lint
