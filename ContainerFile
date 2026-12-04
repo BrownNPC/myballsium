@@ -8,7 +8,6 @@ RUN repo_file="$(mktemp)" && \
     install -m 0644 "$repo_file" /etc/yum.repos.d/cloudflare-warp.repo && \
     rm -f "$repo_file"
 
-RUN dnf install -y cloudflare-mesh && \
-    dnf clean all
+RUN rpm-ostree install cloudflare-mesh
 
 RUN bootc container lint
