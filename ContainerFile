@@ -2,4 +2,12 @@ FROM ghcr.io/zirconium-dev/zirconium:latest
 
 RUN mkdir /nix
 
+RUN repo_file="$(mktemp)" && \
+    curl -fsSL https://pkg.cloudflareclient.com/cloudflare-warp-ascii.repo --output "$repo_file" && \
+    install -m 0644 "$repo_file" /etc/yum.repos.d/cloudflare-warp.repo && \
+    rm -f "$repo_file"
+
+RUN dnf install -y cloudflare-mesh && \
+    dnf clean all
+
 RUN bootc container lint
