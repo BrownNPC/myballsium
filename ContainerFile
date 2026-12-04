@@ -8,18 +8,19 @@ RUN repo_file="$(mktemp)" && \
     install -m 0644 "$repo_file" /etc/yum.repos.d/cloudflare-warp.repo && \
     rm -f "$repo_file"
 
-# /opt is a symlink to /var/opt on bootc; give RPM somewhere to unpack,
-# then move the files into the image under /usr and recreate /opt at boot.
 RUN mkdir -p /var/opt && \
-    dnf install -y cloudflare-mesh && \
+    SYSTEMD_OFFLINE=1 dnf install -y cloudflare-mesh && \
     dnf clean all && \
     mv /var/opt/cloudflare-warp /usr/lib/cloudflare-warp && \
-    echo 'L+ /var/opt/cloudflare-warp - - - - /usr/lib/cloudflare-warp' \
+    printf 'L+ /var/opt/cloudflare-warp - - - - /usr/lib/cloudflare-warp\n' \
       > /usr/lib/tmpfiles.d/cloudflare-warp.conf && \
     rm -rf /var/opt && \
+    rpm -q --scripts cloudflare-mesh && \
     rpm -ql cloudflare-mesh
 
-RUN ln -sf /usr/lib/cloudflare-warp/warp-svc.service /usr/lib/systemd/system/warp-svc.service && \
+RUN rm -f /etc/systemd/system/warp-svc.service \
+          /etc/systemd/system/multi-user.target.wants/warp-svc.service && \
+    ln -sf /usr/lib/cloudflare-warp/warp-svc.service /usr/lib/systemd/system/warp-svc.service && \
     systemctl enable warp-svc.service
 
 RUN bootc container lint
