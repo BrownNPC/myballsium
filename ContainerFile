@@ -18,6 +18,8 @@ RUN mkdir -p /var/opt && \
     rpm -q --scripts cloudflare-mesh && \
     rpm -ql cloudflare-mesh
 
+RUN dnf install -y dnsmasq && dnf clean all
+
 RUN rm -f /etc/systemd/system/warp-svc.service \
           /etc/systemd/system/multi-user.target.wants/warp-svc.service && \
     ln -sf /usr/lib/cloudflare-warp/warp-svc.service /usr/lib/systemd/system/warp-svc.service && \
